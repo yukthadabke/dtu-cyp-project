@@ -1,0 +1,13 @@
+[test] classification — macro_MCC, mean over seeds
+model       config                              n     mean     std     best
+atom_jepa   random/1                            3   0.2372  0.0279   0.2536
+atom_jepa   fixed/1                             3   0.2100  0.0374   0.2532
+atom_jepa   random/10                           3   0.2049  0.0336   0.2330
+atom_jepa   fixed/10                            1   0.2061     nan   0.2061
+atom_jepa   ?/?                                 1   0.1816     nan   0.1816
+chemberta   MTR/ft/cls/e3e-05r0.001             3   0.1629  0.0085   0.1725
+chemberta   MLM/ft/mean/e3e-05r0.001            3   0.1463  0.0271   0.1653
+chemberta   MTR/ft/mean/e3e-05r0.001            3   0.1272  0.0334   0.1612
+chemberta   MLM/ft/cls/e3e-05r0.001             3   0.1051  0.0179   0.1244
+chemberta   MLM/frozen/cls/e3e-05r0.001         3   0.0820  0.0105   0.0941
+chemberta   MLM/ft/cls/e1e-05r0.0003            3   0.0549  0.0211   0.0717

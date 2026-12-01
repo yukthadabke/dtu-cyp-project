@@ -12,6 +12,11 @@ model:
   encoder_lr: 1.0e-5
   readout_lr: 1.0e-3
 
+  # Added by me
+  conformer_dir: conformers
+  conformer_sampling: fixed
+  eval_conformers: 1
+
 train:
   epochs: 20
   batch_size: 8

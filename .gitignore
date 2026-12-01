@@ -6,3 +6,11 @@ data/
 runs/
 outputs/*
 !outputs/.gitkeep
+.venv/
+.hf_cache/
+__pycache__/
+*.pyc
+data/
+outputs/
+*.pt
+runs_duplicate_seed42/

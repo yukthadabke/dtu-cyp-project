@@ -132,7 +132,8 @@ def train_torch(cfg, train, val, targets, task, data, out):
     model.load_state_dict(saved['model'])
     mean, std = saved['mean'], saved['std']
     print(f'Best epoch: {saved["epoch"]}', flush=True)
-    return lambda frame: predict(model, model.loader(frame, targets, batch_size), task, mean, std)
+    # Added 'model' while editing
+    return model, lambda frame: predict(model, model.loader(frame, targets, batch_size), task, mean, std)
 
 
 def cfg_dict(cfg):
@@ -186,9 +187,22 @@ def main(cfg):
         best = model.fit(train, val, targets, task, out)
         (out / 'best_iterations.json').write_text(json.dumps(best, indent=2))
         predict_frame = model.predict
+    # Added 'model' while editing 
     else:
-        predict_frame = train_torch(cfg, train, val, targets, task, data, out)
-    validation_predictions = predict_frame(val)
+        model, predict_frame = train_torch(cfg, train, val, targets, task, data, out)
+    # Added 'eval_conformers' and predict_eval while editing
+    eval_conformers = OmegaConf.select(cfg, 'model.eval_conformers', default=1)
+    def predict_eval(frame):
+        if eval_conformers <= 1 or not hasattr(model, 'eval_conf_index'):
+            return predict_frame(frame)
+        stack = []
+        for i in range(eval_conformers):
+            model.eval_conf_index = i
+            stack.append(predict_frame(frame))
+        model.eval_conf_index = 0
+        return np.mean(stack, axis=0)
+    # Changed 'validation_predictions = predict_frame(val)' to 'validation_predictions = predict_eval(val)' while editing
+    validation_predictions = predict_eval(val)
     (out / 'validation_metrics.json').write_text(json.dumps(metrics(val, validation_predictions, targets, task), indent=2))
     vp = val[['SMILES', 'Molecule_Name']].copy()
     vp[targets] = validation_predictions
@@ -199,7 +213,7 @@ def main(cfg):
         raise ValueError('Empty test set')
     if set(frame.canonical_smiles) & set(test.canonical_smiles):
         raise ValueError('Exact molecule leakage into the test split')
-    predictions = predict_frame(test)
+    predictions = predict_eval(test)
     test_scores = metrics(test, predictions, targets, task)
     (out / 'test_metrics.json').write_text(json.dumps(test_scores, indent=2))
     # Classification exports probabilities; metrics use a fixed 0.5 threshold.

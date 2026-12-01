@@ -8,24 +8,35 @@ from models.readouts import build_readout
 
 
 class Conformers(Dataset):
-    def __init__(self, frame, folder, targets):
+    def __init__(self, frame, folder, targets, mode='fixed', index=0):
         self.frame, self.folder = frame.reset_index(drop=True), folder
         self.y = frame.reindex(columns=targets).to_numpy(dtype=np.float32)
+        self.mode = mode
+        self.index = index
 
     def __len__(self):
         return len(self.frame)
 
     def __getitem__(self, i):
         with np.load(self.folder / f'{self.frame.iloc[i].key}.npz') as d:
-            return {'atomic_numbers': torch.tensor(d['z'], dtype=torch.long),
-                    'node_coordinates': torch.tensor(d['pos'], dtype=torch.float32),
+            z, pos = d['z'], d['pos']
+        if pos.ndim == 2:
+            pos = pos[None]
+        k = (np.random.randint(len(pos)) if self.mode == 'random'
+            else min(self.index, len(pos) - 1)) 
+        return {'atomic_numbers': torch.tensor(z, dtype=torch.long),
+                    'node_coordinates': torch.tensor(pos[k], dtype=torch.float32),
                     'y': torch.tensor(self.y[i])}
 
 
 class AtomJEPAModel(nn.Module):
     def __init__(self, cfg, readout, n_targets, data_dir, device):
         super().__init__()
-        self.cfg, self.folder = cfg, data_dir / 'conformers'
+        # self.cfg, self.folder = cfg, data_dir / 'conformers'
+        self.cfg = cfg
+        self.folder = data_dir / cfg.conformer_dir
+        self.conf_sampling = cfg.conformer_sampling
+        self.eval_conf_index = 0
         self.encoder = AtomJEPA.from_pretrained(cfg.checkpoint, device=device,
                                                 precision=cfg.precision, cuequivariance=False)
         self.encoder.set_grad_checkpointing(not cfg.freeze_encoder)
@@ -46,7 +57,9 @@ class AtomJEPAModel(nn.Module):
         pass
 
     def loader(self, frame, targets, batch_size, shuffle=False):
-        return DataLoader(Conformers(frame, self.folder, targets), batch_size=batch_size,
+        mode = 'random' if (shuffle and self.conf_sampling == 'random') else 'fixed'
+        dataset = Conformers(frame, self.folder, targets, mode=mode, index=self.eval_conf_index)
+        return DataLoader(dataset, batch_size=batch_size,
                           shuffle=shuffle, collate_fn=self.encoder.collate, num_workers=0)
 
     def param_groups(self):
