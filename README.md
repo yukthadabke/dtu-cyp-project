@@ -38,7 +38,7 @@ HPC accounts and all edited the same files.
 | `verify.py` | Checks seed coverage and that all runs share one split hash |
 | `results/` | Generated summary tables for every run |
 
-(branch 'benedicte')
+### (branch 'benedicte')
 | Path | What it does |
 | --- | --- |
 
