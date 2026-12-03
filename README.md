@@ -39,8 +39,10 @@ HPC accounts and all edited the same files.
 | `results/` | Generated summary tables for every run |
 
 ### (branch 'benedicte')
+This branch only contains minor updates to the existing project code and experiment configurations. The overall model implementations and training pipeline remain unchanged.
 | Path | What it does |
-| --- | --- |
+| `finetune.py` | Minor adjustments to the training and fine-tuning workflow |
+| `conf/` | Small configuration updates for the experiments |
 
 **Note on seeds:** `finetune.sh` sets `seed=42` before appending `$OVERRIDES`,
 so a seed must be passed inside `OVERRIDES` to take effect:
