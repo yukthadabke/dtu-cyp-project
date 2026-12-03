@@ -14,6 +14,40 @@ The repo gives you a simple, working fine-tuning setup to build on:
 
 Your job is to extend and change it to complete the tasks in the project description.
 
+## Our work (DTU 02456 group project)
+
+This is a fork of the starter repo. `main` is unchanged starter code; each
+member's contributions are on their own branch, because we worked on separate
+HPC accounts and all edited the same files.
+
+| Branch | Contribution |
+| --- | --- |
+| `yuktha` | Multiple conformers for Atom-JEPA, and ChemBERTa-2 as the second foundation model |
+| `benedicte` | LightGBM baseline and Freezing strategies for Atom-JEPA |
+
+### What we added (branch `yuktha`)
+
+| Path | What it does |
+| --- | --- |
+| `models/chemberta.py` | ChemBERTa-2 SMILES encoder + readout, with configurable pooling and freezing |
+| `conf/model/chemberta.yaml` | Its config: checkpoint, pooling, freeze, learning rates |
+| `prepare_conformers_multi.py` | Generates ten conformers per molecule, reusing the existing splits |
+| `models/atom_jepa.py` | Extended: conformer sampling (`fixed`/`random`) and evaluation conformer index |
+| `show_all.py` | Per-run results table, validation by default (`--test` for test) |
+| `summarise.py` | Mean ± s.d. per configuration across seeds |
+| `verify.py` | Checks seed coverage and that all runs share one split hash |
+| `results/` | Generated summary tables for every run |
+
+(branch 'benedicte')
+| Path | What it does |
+| --- | --- |
+
+**Note on seeds:** `finetune.sh` sets `seed=42` before appending `$OVERRIDES`,
+so a seed must be passed inside `OVERRIDES` to take effect:
+
+    bsub -env "MODEL=chemberta, TASK=regression, OVERRIDES=seed=1" < finetune.sh
+
+------------------
 Along the way you can submit your test predictions to the [project leaderboard](https://khelverskovp.github.io/dtu-cyp-leaderboard/) to see how you rank.
 
 ## What is in the repo
